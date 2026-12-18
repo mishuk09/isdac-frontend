@@ -4,25 +4,21 @@ import { AppText } from "@/components/app-text";
 import { Avatar } from "@/components/avatar";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import type { IconName } from "@/components/icon";
-import { IconRow } from "@/components/icon-row";
 import { MenuRow } from "@/components/menu-row";
+import { MyReportCard } from "@/components/my-report-card";
 import { Screen } from "@/components/screen";
-import { Section } from "@/components/section";
+import { UserDetails } from "@/components/user-details";
 import { spacing } from "@/constants/layout";
-import { reportTabs } from "@/constants/report-tabs";
 import { useAuth } from "@/store/auth-store";
 import { showComingSoon } from "@/utils/coming-soon";
-import { fromIsoDate } from "@/utils/date";
+import { getRoleName } from "@/utils/role";
 
 const menuItems: { label: string; icon: IconName }[] = [
   { label: "My events", icon: "event" },
   { label: "My donations", icon: "volunteer_activism" },
   { label: "About ISDAC", icon: "info" },
 ];
-
-const roleNames = { user: "Member", admin: "Admin", super_admin: "Super admin" };
 
 // Profile screen. Shows login buttons to guests and account details to members.
 export default function Profile() {
@@ -34,17 +30,13 @@ export default function Profile() {
         {user ? <AvatarEditor user={user} size={112} /> : <Avatar user={null} size={112} />}
         <AppText variant="title">{user?.username ?? "Guest"}</AppText>
         <AppText style={styles.centered}>
-          {user ? roleNames[user.role] : "Log in or register to set up your profile."}
+          {user ? getRoleName(user) : "Log in or register to set up your profile."}
         </AppText>
       </View>
 
       {user ? (
         <View style={styles.buttons}>
-          <Card>
-            <IconRow icon="mail" text={user.email} />
-            <IconRow icon="cake" text={fromIsoDate(user.dateOfBirth)} />
-            <IconRow icon="location_on" text={user.zone?.name ?? "No zone"} />
-          </Card>
+          <UserDetails user={user} />
           <Button title="Edit profile" onPress={() => router.push("/edit-profile")} />
         </View>
       ) : (
@@ -54,18 +46,7 @@ export default function Profile() {
         </View>
       )}
 
-      {user && (
-        <Section title="My Report">
-          {reportTabs.map((tab) => (
-            <MenuRow
-              key={tab.value}
-              label={tab.label}
-              icon={tab.icon}
-              onPress={() => router.push({ pathname: "/reports", params: { tab: tab.value } })}
-            />
-          ))}
-        </Section>
-      )}
+      {user && <MyReportCard showMonth />}
 
       <View style={styles.buttons}>
         {menuItems.map((item) => (

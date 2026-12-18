@@ -36,3 +36,11 @@ export function shiftMonth(month: string, steps: number) {
   const [year, number] = month.split("-").map(Number);
   return new Date(Date.UTC(year, number - 1 + steps)).toISOString().slice(0, 7);
 }
+
+// How many days of a month have started. A past month gives all of its days.
+export function countStartedDays(month: string, today: string) {
+  if (today.startsWith(month)) return Number(today.slice(8));
+  const [year, number] = month.split("-").map(Number);
+  // Day 0 of the next month is the last day of this month
+  return new Date(Date.UTC(year, number, 0)).getUTCDate();
+}

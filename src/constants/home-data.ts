@@ -1,3 +1,4 @@
+import type { Href } from "expo-router";
 import type { IconName } from "@/components/icon";
 
 // SAMPLE DATA: events and announcements below are examples only.
@@ -27,12 +28,12 @@ export const sampleAnnouncements: Announcement[] = [
   { id: "2", title: "Volunteers needed", message: "Sample notice: join our team for the next event." },
 ];
 
-// Buttons in the quick actions row
-export const quickActions: { label: string; icon: IconName }[] = [
+// Buttons in the quick actions row. A button without a screen shows "coming soon".
+export const quickActions: { label: string; icon: IconName; href?: Href }[] = [
   { label: "Events", icon: "event" },
   { label: "Donate", icon: "volunteer_activism" },
   { label: "Volunteer", icon: "groups" },
-  { label: "Contact", icon: "call" },
+  { label: "Contact", icon: "call", href: "/contacts" },
 ];
 
 // Part of Surah An-Nahl, verse 125

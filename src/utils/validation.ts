@@ -21,13 +21,10 @@ export function checkDateOfBirth(value: string) {
   return isValid ? undefined : "Enter a valid date, such as 15/08/1995";
 }
 
-// Checks the fields of components/profile-fields.tsx
-export function checkProfile(form: { username: string; dateOfBirth: string; zone: string }) {
-  return {
-    username: checkUsername(form.username),
-    dateOfBirth: checkDateOfBirth(form.dateOfBirth),
-    zone: checkRequired(form.zone, "Zone"),
-  };
+// Only a quick check. The server knows the exact rules of each country.
+export function checkPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 5 && digits.length <= 15 ? undefined : "Enter a valid number";
 }
 
 export function checkNewPassword(value: string) {

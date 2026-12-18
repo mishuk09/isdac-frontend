@@ -2,26 +2,35 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/app-text";
 import { Card } from "@/components/card";
 import { ErrorText } from "@/components/error-text";
-import { ReportFieldRow } from "@/components/report-field-row";
+import { IconRow } from "@/components/icon-row";
+import { MonthTotals } from "@/components/month-totals";
 import { Section } from "@/components/section";
 import { SegmentedControl } from "@/components/segmented-control";
+import { SubmittedCard } from "@/components/submitted-card";
 import { spacing } from "@/constants/layout";
 import type { MonthReport } from "@/hooks/use-month-report";
 import { useSubmit } from "@/hooks/use-submit";
 import type { MonthlyQuestion, ReportForm } from "@/store/report-store";
+import { formatRm } from "@/utils/money";
+
+// The question that an admin answers by writing down the money. Matches BAITULMAL_QUESTION
+// in server/src/constants/report-fields.ts.
+const BAITULMAL_QUESTION = "gaveBaitulmal";
 
 type SaveAnswer = (key: string, answer: boolean) => Promise<void>;
 
 type Props = {
   form: ReportForm;
   data: MonthReport;
+  /** How many days of the month have started */
+  days: number;
   /** The monthly answers can only be changed during that month */
   canEdit: boolean;
   saveAnswer: SaveAnswer;
 };
 
 /** The totals of a month and the questions that are answered once a month. */
-export function MonthSummary({ form, data, canEdit, saveAnswer }: Props) {
+export function MonthSummary({ form, data, days, canEdit, saveAnswer }: Props) {
   return (
     <View style={styles.page}>
       <Section title="Monthly questions">
@@ -31,42 +40,33 @@ export function MonthSummary({ form, data, canEdit, saveAnswer }: Props) {
             question={question}
             answer={data.answers[question.key]}
             canEdit={canEdit}
+            received={question.key === BAITULMAL_QUESTION ? data.received : 0}
             saveAnswer={saveAnswer}
           />
         ))}
       </Section>
 
-      <Section title="Totals">
-        <Card>
-          <ReportFieldRow label="Reports submitted">
-            <AppText variant="heading">{countDays(data.reports.length)}</AppText>
-          </ReportFieldRow>
-          {form.dailyFields.map(({ key, label, note, type }) => (
-            <ReportFieldRow key={key} label={label} note={note}>
-              <AppText variant="heading">
-                {type === "yesNo" ? countDays(data.totals[key]) : data.totals[key]}
-              </AppText>
-            </ReportFieldRow>
-          ))}
-        </Card>
-      </Section>
+      <SubmittedCard
+        submitted={data.reports.length}
+        max={days}
+        note={`${data.reports.length} of ${days} days`}
+      />
+      <MonthTotals fields={form.dailyFields} totals={data.totals} count={days} />
     </View>
   );
-}
-
-function countDays(days: number) {
-  return `${days} ${days === 1 ? "day" : "days"}`;
 }
 
 type QuestionProps = {
   question: MonthlyQuestion;
   answer: boolean | undefined;
   canEdit: boolean;
+  /** Money in RM that an admin received. After that, the answer cannot change. */
+  received: number;
   saveAnswer: SaveAnswer;
 };
 
 // One yes or no question. The answer is saved as soon as it is touched.
-function QuestionCard({ question, answer, canEdit, saveAnswer }: QuestionProps) {
+function QuestionCard({ question, answer, canEdit, received, saveAnswer }: QuestionProps) {
   const { submit, isSubmitting, error } = useSubmit((value: boolean) =>
     saveAnswer(question.key, value),
   );
@@ -82,8 +82,9 @@ function QuestionCard({ question, answer, canEdit, saveAnswer }: QuestionProps) 
         ]}
         value={answer}
         onChange={submit}
-        disabled={!canEdit || isSubmitting}
+        disabled={!canEdit || received > 0 || isSubmitting}
       />
+      {received > 0 && <IconRow icon="check_circle" text={`Received: ${formatRm(received)}`} />}
       <ErrorText message={error} />
     </Card>
   );

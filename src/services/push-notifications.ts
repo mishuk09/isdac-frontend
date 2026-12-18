@@ -8,6 +8,9 @@ import { api } from "@/services/api";
 // development or release build, so everything here does nothing without one.
 const canUsePush = Platform.OS === "android" && !isRunningInExpoGo();
 
+// The screens that a notification may open. The server sends one of these.
+const links = ["/reports", "/reports?tab=summary"] as const;
+
 // Loaded only when needed, because the package shows warnings in Expo Go
 const loadNotifications = () => import("expo-notifications");
 
@@ -52,8 +55,9 @@ export async function handleNotifications() {
 
   type Response = ReturnType<typeof Notifications.getLastNotificationResponse>;
   const open = (response: Response) => {
-    // Only the report reminder exists for now
-    if (response?.notification.request.content.data?.url === "/reports") router.push("/reports");
+    const url = response?.notification.request.content.data?.url;
+    const link = links.find((item) => item === url);
+    if (link) router.push(link);
   };
 
   // The notification that started the app, and then every later one

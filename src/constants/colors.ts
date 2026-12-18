@@ -14,6 +14,7 @@ export const colors = {
   surfaceDark: "#1C3A36",
   muted: "#657376",
   overlay: "rgba(0, 0, 0, 0.5)",
+  glass: "rgba(255, 255, 255, 0.12)", // A lighter box on a green card
 
   // Text
   textOnPrimary: "#FFFFFF",

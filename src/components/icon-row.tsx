@@ -11,11 +11,15 @@ export function IconRow({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View style={styles.row}>
       <Icon name={icon} color={theme.title} size={16} />
-      <AppText variant="small">{text}</AppText>
+      <AppText variant="small" style={styles.text}>
+        {text}
+      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  // Long texts go to the next line
+  text: { flexShrink: 1 },
 });

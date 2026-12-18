@@ -3,13 +3,19 @@ import { MenuRow } from "@/components/menu-row";
 import { useRefresh } from "@/hooks/use-refresh";
 import { useAuth } from "@/store/auth-store";
 import { useReports } from "@/store/report-store";
+import { getMonthStat } from "@/utils/report";
 
-/** Home page row that shows whether today's report is submitted. */
-export function MyReportCard() {
+type Props = {
+  /** Also show how much of this month is reported */
+  showMonth?: boolean;
+};
+
+/** Row that shows whether today's report is submitted and opens My Report. */
+export function MyReportCard({ showMonth = false }: Props) {
   const isLoggedIn = useAuth((state) => state.user !== null);
 
   return isLoggedIn ? (
-    <TodayStatus />
+    <TodayStatus showMonth={showMonth} />
   ) : (
     <MenuRow
       label="My Report"
@@ -20,7 +26,7 @@ export function MyReportCard() {
   );
 }
 
-function TodayStatus() {
+function TodayStatus({ showMonth }: Required<Props>) {
   const { today, load } = useReports();
   useRefresh(load);
 
@@ -30,6 +36,7 @@ function TodayStatus() {
       label="My Report"
       icon={today?.report ? "assignment_turned_in" : "assignment"}
       note={today ? status : "Submit your daily report"}
+      stat={showMonth && today ? getMonthStat(today.monthCount, today.date) : undefined}
       onPress={() => router.push("/reports")}
     />
   );

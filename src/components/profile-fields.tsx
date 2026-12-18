@@ -1,19 +1,19 @@
-import { Button } from "@/components/button";
 import { FormInput } from "@/components/form-input";
-import { SelectInput } from "@/components/select-input";
+import { ServerSelect } from "@/components/server-select";
+import { WhatsappInput } from "@/components/whatsapp-input";
 import type { FieldProps } from "@/hooks/use-form";
-import { useZones } from "@/hooks/use-zones";
 import { formatDateInput } from "@/utils/date";
+import type { ProfileForm } from "@/utils/profile-form";
 
-type Props = { username: FieldProps; dateOfBirth: FieldProps; zone: FieldProps };
+type Props = { field: (name: keyof ProfileForm) => FieldProps };
 
-/** Username, date of birth and zone. Used for registration and profile editing. */
-export function ProfileFields({ username, dateOfBirth, zone }: Props) {
-  const { zones, hasError: zonesFailed, reload: reloadZones } = useZones();
+/** The personal details. Used for registration and profile editing. */
+export function ProfileFields({ field }: Props) {
+  const dateOfBirth = field("dateOfBirth");
 
   return (
     <>
-      <FormInput label="Username" {...username} maxLength={50} autoComplete="name" />
+      <FormInput label="Username" {...field("username")} maxLength={50} autoComplete="name" />
       <FormInput
         label="Date of birth"
         {...dateOfBirth}
@@ -21,18 +21,8 @@ export function ProfileFields({ username, dateOfBirth, zone }: Props) {
         placeholder="DD/MM/YYYY"
         keyboardType="number-pad"
       />
-      {zonesFailed ? (
-        <Button title="Could not load zones. Try again" onPress={reloadZones} variant="outline" />
-      ) : (
-        <SelectInput
-          label="Zone"
-          placeholder="Select your zone"
-          options={zones}
-          value={zone.value}
-          onChange={zone.onChangeText}
-          error={zone.error}
-        />
-      )}
+      <ServerSelect list="zones" label="Zone" placeholder="Select your zone" field={field("zone")} />
+      <WhatsappInput country={field("whatsappCountry")} number={field("whatsappNumber")} />
     </>
   );
 }

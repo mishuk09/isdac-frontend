@@ -17,8 +17,13 @@ export type ReportForm = { dailyFields: ReportField[]; monthlyQuestions: Monthly
 
 export type ReportValues = Record<string, number | boolean>;
 export type DailyReport = { date: string; values: ReportValues; updatedAt: string };
-/** report is null when today's report is not submitted yet */
-export type Today = { date: string; report: DailyReport | null };
+export type Today = {
+  date: string;
+  /** null when today's report is not submitted yet */
+  report: DailyReport | null;
+  /** How many reports are submitted this month */
+  monthCount: number;
+};
 
 type ReportState = {
   form: ReportForm | null;
@@ -30,7 +35,7 @@ type ReportState = {
 
 const emptyState = { form: null, today: null, hasError: false };
 
-/** The report form and today's report. Home and My Report both use it. */
+/** The report form and today's report. Home, profile and My Report all use it. */
 export const useReports = create<ReportState>((set, get) => ({
   ...emptyState,
 

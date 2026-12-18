@@ -9,8 +9,7 @@ import { spacing } from "@/constants/layout";
 import { useForm } from "@/hooks/use-form";
 import { useSubmit } from "@/hooks/use-submit";
 import { useAuth, type User } from "@/store/auth-store";
-import { fromIsoDate, toIsoDate } from "@/utils/date";
-import { checkProfile } from "@/utils/validation";
+import { checkProfile, fromUser, toProfileData } from "@/utils/profile-form";
 
 // Edit profile screen. Only for logged-in people.
 export default function EditProfile() {
@@ -25,33 +24,22 @@ export default function EditProfile() {
   );
 }
 
-// Changes the username, date of birth and zone
+// Changes the username, date of birth, zone and WhatsApp number
 function DetailsForm({ user }: { user: User }) {
   const updateProfile = useAuth((state) => state.updateProfile);
-  const { values, field, validate } = useForm(
-    {
-      username: user.username,
-      dateOfBirth: fromIsoDate(user.dateOfBirth),
-      zone: user.zone?.id ?? "",
-    },
-    checkProfile,
-  );
+  const { values, field, validate } = useForm(fromUser(user), checkProfile);
 
   const { submit, isSubmitting, error } = useSubmit(async () => {
-    const dateOfBirth = toIsoDate(values.dateOfBirth);
-    if (!validate() || !dateOfBirth) return;
+    const profile = toProfileData(values);
+    if (!validate() || !profile) return;
 
-    await updateProfile({ ...values, dateOfBirth });
+    await updateProfile(profile);
     router.dismissTo("/profile");
   });
 
   return (
     <View style={styles.form}>
-      <ProfileFields
-        username={field("username")}
-        dateOfBirth={field("dateOfBirth")}
-        zone={field("zone")}
-      />
+      <ProfileFields field={field} />
       <ErrorText message={error} />
       <Button
         title={isSubmitting ? "Please wait..." : "Save"}

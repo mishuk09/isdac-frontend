@@ -48,6 +48,8 @@ export function TodayReport({ fields, today }: Props) {
               : "Not submitted yet. It closes at 12:00 midnight."
           }
         />
+        {/* Members should know who reads their answers */}
+        <IconRow icon="visibility" text="Your zone admin and the super admin can see this report." />
       </Card>
 
       {groupFields(fields).map((group) => (

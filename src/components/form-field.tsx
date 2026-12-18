@@ -4,7 +4,7 @@ import { AppText } from "@/components/app-text";
 import { radius, spacing } from "@/constants/layout";
 import { useTheme } from "@/hooks/use-theme";
 
-type Props = { label: string; error?: string; children: ReactNode };
+type Props = { label?: string; error?: string; children: ReactNode };
 
 /** Label above and error message below. Shared by every kind of form field. */
 export function FormField({ label, error, children }: Props) {
@@ -12,7 +12,7 @@ export function FormField({ label, error, children }: Props) {
 
   return (
     <View style={styles.field}>
-      <AppText style={styles.label}>{label}</AppText>
+      {label && <AppText style={styles.label}>{label}</AppText>}
       {children}
       {error && (
         <AppText variant="small" color={theme.error}>

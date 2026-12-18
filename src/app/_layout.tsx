@@ -32,6 +32,11 @@ export default function RootLayout() {
         <Stack.Screen name="register" options={{ title: "Register" }} />
         <Stack.Screen name="edit-profile" options={{ title: "Edit profile" }} />
         <Stack.Screen name="reports" options={{ title: "My Report" }} />
+        <Stack.Screen name="contacts" options={{ title: "Contacts" }} />
+        <Stack.Screen name="zone/[id]" options={{ title: "Zone" }} />
+        <Stack.Screen name="member/[id]" options={{ title: "Member" }} />
+        <Stack.Screen name="baitulmal" options={{ title: "Baitul Mal" }} />
+        <Stack.Screen name="baitulmal/[id]" options={{ title: "Baitul Mal" }} />
       </Stack>
     </>
   );

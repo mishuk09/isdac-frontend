@@ -1,10 +1,18 @@
 import { create } from "zustand";
-import { api } from "@/services/api";
+import { api, ApiError } from "@/services/api";
 import { registerForPush } from "@/services/push-notifications";
-import { clearTokens, getTokens, saveTokens, type Tokens } from "@/services/token-storage";
+import {
+  clearSavedUser,
+  clearTokens,
+  getSavedUser,
+  getTokens,
+  saveTokens,
+  saveUser,
+  type Tokens,
+} from "@/services/session-storage";
 
 // These types match the answers from toPublicUser in server/src/models/user.ts
-export type Zone = { id: string; name: string; note: string };
+export type Zone = { id: string; name: string };
 
 export type User = {
   id: string;
@@ -12,14 +20,19 @@ export type User = {
   email: string;
   dateOfBirth: string; // YYYY-MM-DD
   zone?: Zone;
+  /** null for people who registered before the number was asked */
+  whatsapp: { country: string; number: string; localNumber: string } | null;
   avatarUrl: string | null;
   role: "user" | "admin" | "super_admin";
+  /** The zone that an admin manages */
+  adminZone: Zone | null;
 };
 
 export type ProfileData = {
   username: string;
   dateOfBirth: string; // YYYY-MM-DD
   zone: string; // zone id
+  whatsapp: { country: string; number: string }; // country id and the typed number
 };
 
 export type RegisterData = ProfileData & { email: string; password: string };
@@ -53,11 +66,17 @@ export const useAuth = create<AuthState>((set) => {
     restore: async () => {
       try {
         if (!(await getTokens())) return;
+        // Show the saved profile at once, then get the newest one from the server
+        set({ user: await getSavedUser() });
+
         const { user } = await api<{ user: User }>("/users/me");
+        // Someone may have logged out while the server was answering
+        if (!(await getTokens())) return;
         set({ user });
         void registerForPush();
-      } catch {
-        // No connection or the login has ended: continue as a guest
+      } catch (error) {
+        // 401 means the login has ended. Without a connection, keep the saved profile.
+        if (error instanceof ApiError && error.status === 401) set({ user: null });
       }
     },
 
@@ -92,4 +111,11 @@ export const useAuth = create<AuthState>((set) => {
       set({ user });
     },
   };
+});
+
+// Keep the saved profile the same as the one on the screen
+useAuth.subscribe(({ user }, previous) => {
+  if (user === previous.user) return;
+  const saving = user ? saveUser(user) : clearSavedUser();
+  saving.catch((error) => console.warn("Could not save the profile on this phone:", error));
 });

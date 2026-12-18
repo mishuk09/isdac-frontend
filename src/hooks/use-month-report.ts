@@ -1,5 +1,4 @@
-import { useCallback, useRef, useState } from "react";
-import { useRefresh } from "@/hooks/use-refresh";
+import { useData } from "@/hooks/use-data";
 import { api } from "@/services/api";
 import type { DailyReport } from "@/store/report-store";
 
@@ -11,37 +10,24 @@ export type MonthReport = {
   totals: Record<string, number>;
   /** Answers to the monthly questions. An unanswered question is missing. */
   answers: Record<string, boolean>;
+  /** Baitulmal in RM that an admin received and wrote down */
+  received: number;
 };
 
-/** Gets one month of reports from the server and saves the monthly answers. */
-export function useMonthReport(month: string) {
-  const [data, setData] = useState<MonthReport>();
-  const [hasError, setHasError] = useState(false);
-  // Only the newest request may change the screen, also when an older one is slower
-  const latestRequest = useRef(0);
+/** One month of reports. Without `memberId` it is the person's own month. */
+export function useMonthReport(month: string, memberId?: string) {
+  const owner = memberId ? `/admin/members/${memberId}` : "/reports";
+  const { update, ...report } = useData<MonthReport>(`${owner}/months/${month}`);
 
-  const load = useCallback(async () => {
-    const request = ++latestRequest.current;
-    try {
-      const answer = await api<MonthReport>(`/reports/months/${month}`);
-      if (request !== latestRequest.current) return;
-      setData(answer);
-      setHasError(false);
-    } catch {
-      if (request === latestRequest.current) setHasError(true);
-    }
-  }, [month]);
-
-  useRefresh(load);
-
+  // People can only answer their own questions
   async function saveAnswer(key: string, answer: boolean) {
-    const { answers } = await api<{ answers: MonthReport["answers"] }>(
-      `/reports/months/${month}/answers`,
-      { method: "PUT", body: { [key]: answer } },
-    );
-    setData((old) => (old?.month === month ? { ...old, answers } : old));
+    const path = `/reports/months/${month}/answers`;
+    const { answers } = await api<Pick<MonthReport, "answers">>(path, {
+      method: "PUT",
+      body: { [key]: answer },
+    });
+    update({ answers });
   }
 
-  // While another month is loading, do not show the old month under the new name
-  return { data: data?.month === month ? data : undefined, hasError, reload: load, saveAnswer };
+  return { ...report, saveAnswer };
 }

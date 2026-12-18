@@ -5,14 +5,12 @@ import { ProfileFields } from "@/components/profile-fields";
 import { useForm } from "@/hooks/use-form";
 import { useSubmit } from "@/hooks/use-submit";
 import { useAuth } from "@/store/auth-store";
-import { toIsoDate } from "@/utils/date";
-import { checkEmail, checkNewPassword, checkProfile } from "@/utils/validation";
+import { checkProfile, emptyProfile, toProfileData } from "@/utils/profile-form";
+import { checkEmail, checkNewPassword } from "@/utils/validation";
 
 const emptyForm = {
-  username: "",
+  ...emptyProfile,
   email: "",
-  dateOfBirth: "", // DD/MM/YYYY
-  zone: "",
   password: "",
   confirm: "",
 };
@@ -30,11 +28,10 @@ export default function Register() {
   const { values, field, validate } = useForm(emptyForm, checkForm);
 
   const { submit, isSubmitting, error } = useSubmit(async () => {
-    const dateOfBirth = toIsoDate(values.dateOfBirth);
-    if (!validate() || !dateOfBirth) return;
+    const profile = toProfileData(values);
+    if (!validate() || !profile) return;
 
-    const { username, email, zone, password } = values;
-    await register({ username, email, dateOfBirth, zone, password });
+    await register({ ...profile, email: values.email, password: values.password });
     router.dismissTo("/profile");
   });
 
@@ -49,11 +46,7 @@ export default function Register() {
       onSubmit={submit}
       onSwitch={() => router.replace("/login")}
     >
-      <ProfileFields
-        username={field("username")}
-        dateOfBirth={field("dateOfBirth")}
-        zone={field("zone")}
-      />
+      <ProfileFields field={field} />
       <FormInput
         label="Email"
         {...field("email")}

@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { clearTokens, getTokens, saveTokens } from "@/services/token-storage";
+import { clearTokens, getTokens, saveTokens } from "@/services/session-storage";
 
 // In development the server runs on the same computer as Expo, so we reuse
 // that computer's address. For a real release, set EXPO_PUBLIC_API_URL.
@@ -19,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: "GET" | "POST" | "PATCH" | "PUT"; body?: object };
+type Options = { method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"; body?: object };
 
 // Sends one request and returns the JSON answer
 async function send<T>(path: string, options: Options, accessToken?: string): Promise<T> {

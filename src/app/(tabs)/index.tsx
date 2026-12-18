@@ -50,7 +50,7 @@ export default function Home() {
             key={action.label}
             label={action.label}
             icon={action.icon}
-            onPress={() => showComingSoon(action.label)}
+            onPress={() => (action.href ? router.push(action.href) : showComingSoon(action.label))}
           />
         ))}
       </View>

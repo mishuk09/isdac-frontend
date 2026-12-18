@@ -1,9 +1,9 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/app-text";
+import { GradientCard } from "@/components/gradient-card";
 import { Icon } from "@/components/icon";
 import { colors } from "@/constants/colors";
-import { radius, spacing } from "@/constants/layout";
+import { spacing } from "@/constants/layout";
 import { useNow } from "@/hooks/use-now";
 import { formatTime, formatTimeLeft, getNextPrayer, getPrayers } from "@/utils/prayer-times";
 
@@ -13,7 +13,7 @@ export function PrayerTimeCard() {
   const next = getNextPrayer(now);
 
   return (
-    <LinearGradient colors={[colors.primary, colors.primaryDark]} style={styles.card}>
+    <GradientCard>
       <View style={styles.row}>
         <View>
           <AppText color={colors.textLight}>Next prayer: {next.name}</AppText>
@@ -46,12 +46,11 @@ export function PrayerTimeCard() {
       <AppText variant="small" color={colors.textLight}>
         Approximate times for Kuala Lumpur
       </AppText>
-    </LinearGradient>
+    </GradientCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: spacing.md, borderRadius: radius.lg, gap: spacing.md },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   list: {
     flexWrap: "wrap",
